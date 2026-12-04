@@ -1721,16 +1721,18 @@ function parkCard(p){
 }
 
 function kidCard(k){
-  const band = k.band === '1h'
+  /* 차량 소요·거리 값이 없는 항목은 배지를 비워 'undefined'가 찍히지 않게 한다 */
+  const band = (k.min == null) ? '' : (k.band === '1h'
     ? `<span class="badge time">${svg('car')}차 ${k.min}분</span>`
-    : `<span class="badge h2b">${svg('car')}차 ${k.min}분</span>`;
+    : `<span class="badge h2b">${svg('car')}차 ${k.min}분</span>`);
+  const kmb = (k.km == null) ? '' : `<span class="badge">약 ${k.km}km</span>`;
   const inbadge = k.indoor ? `<span class="badge live">실내·복합몰</span>` : '';
   return `<article class="card" data-cat="kids" data-g="${k.band}" style="--c:${META.kids.c};--tint:${META.kids.tint}">
     <div class="card-top">
       <span class="ico">${svg('kids')}</span>
       <div class="card-id"><h3>${k.n}</h3><span class="chip">${k.region}</span></div>
     </div>
-    <div class="badges">${band}<span class="badge">${k.age}</span><span class="badge">약 ${k.km}km</span>${inbadge}</div>
+    <div class="badges">${band}<span class="badge">${k.age}</span>${kmb}${inbadge}</div>
     <dl class="facts">
       <div><dt>입장</dt><dd>${k.fee}</dd></div>
       <div><dt>운영</dt><dd>${k.hours || '방문 전 확인'}</dd></div>
