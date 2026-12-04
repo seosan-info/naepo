@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>탭 전환 스크롤 자동 점검 (384px)</title>
+<style>
+body{margin:0;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#111}
+pre{margin:0;white-space:pre-wrap;word-break:break-all}
+iframe{border:0;position:fixed;left:-10000px;top:0;width:384px;height:800px}
+</style></head>
+<body>
+<pre id="out">RUNNING</pre>
+<script>
+const SITES = ['seosancity','sungyeon','dangjincity','naepo'];
+const out = document.getElementById('out');
+const lines = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function say(s){ lines.push(s); out.textContent = lines.join('\n'); }
+
+function frame(){
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden','true');
+  f.setAttribute('tabindex','-1');
+  document.body.appendChild(f);
+  return f;
+}
+
+function tabDoc(d, id){ return d.querySelector('#tabs .tab[data-tier="' + id + '"]'); }
+
+function firstCardRect(d){
+  const c = d.querySelector('#list article.card');
+  return c ? c.getBoundingClientRect() : null;
+}
+
+async function testOne(site){
+  const f = frame();
+  await new Promise((res, rej) => {
+    f.addEventListener('load', res, {once:true});
+    f.src = 'https://seosan-info.github.io/' + site + '/?t=' + Date.now();
+    setTimeout(rej, 20000);
+  }).catch(() => { throw new Error('load timeout'); });
+  const w = f.contentWindow, d = f.contentDocument;
+  await sleep(400);
+  const de = d.documentElement;
+  const instant = () => { de.style.scrollBehavior = 'auto'; };
+
+  if (!tabDoc(d,'kids') || !tabDoc(d,'deal')) throw new Error('tab missing: ' + [...d.querySelectorAll('#tabs .tab')].map(t=>t.dataset.tier).join('/'));
+
+  // 1) 나들이로 이동 (맨 위 상태이므로 점프가 없어야 함)
+  tabDoc(d,'kids').click();
+  await sleep(250);
+  const yAfterFirstTap = Math.round(w.scrollY);
+
+  // 2) 아래로 내려서 다른 탭(내주변할인) 클릭 → 목록 처음부터
+  instant();
+  w.scrollTo(0, 3000);
+  await sleep(150);
+  const yBefore = Math.round(w.scrollY);
+  const tbBefore = Math.round(d.querySelector('.toolbar').getBoundingClientRect().top);
+  tabDoc(d,'deal').click();
+  await sleep(400);
+  const yAfter = Math.round(w.scrollY);
+  const tbAfter = Math.round(d.querySelector('.toolbar').getBoundingClientRect().top);
+  const c1 = firstCardRect(d);
+  const vh = w.innerHeight;
+  const active1 = (d.querySelector('#tabs .tab[aria-selected="true"]') || {}).dataset;
+
+  // 3) 같은 탭을 다시 눌렀을 때는 점프하지 않아야 함
+  instant();
+  w.scrollTo(0, 2200);
+  await sleep(150);
+  const ySameBefore = Math.round(w.scrollY);
+  tabDoc(d,'deal').click();
+  await sleep(300);
+  const ySameAfter = Math.round(w.scrollY);
+
+  // 4) 맨 위에서 다른 탭 클릭 → 점프 없어야 함
+  instant();
+  w.scrollTo(0, 0);
+  await sleep(150);
+  tabDoc(d,'clinic').click();
+  await sleep(350);
+  const yTopAfter = Math.round(w.scrollY);
+  const tbTop = Math.round(d.querySelector('.toolbar').getBoundingClientRect().top);
+
+  say([
+    'SITE ' + site,
+    'vw=' + w.innerWidth + ' vh=' + vh,
+    'tapAtTop=' + yAfterFirstTap,
+    'scrollBefore=' + yBefore + '(tb' + tbBefore + ')',
+    'afterSwitch=' + yAfter + '(tb' + tbAfter + ')',
+    'firstCardTop=' + (c1 ? Math.round(c1.top) : 'none'),
+    'cardInView=' + (c1 ? (c1.top >= 0 && c1.top < vh) : 'n/a'),
+    'active=' + (active1 ? active1.tier : '?'),
+    'sameTab=' + ySameBefore + '->' + ySameAfter,
+    'topSwitch=' + yTopAfter + '(tb' + tbTop + ')'
+  ].join(' | '));
+
+  f.remove();
+}
+
+(async () => {
+  for (const s of SITES){
+    try { await testOne(s); }
+    catch (e){ say('SITE ' + s + ' ERROR ' + (e && e.message)); }
+  }
+  say('DONE');
+})();
+</script>
+</body></html>
