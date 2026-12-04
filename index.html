@@ -1384,7 +1384,7 @@ const BLOCKS = {
   bus:[]
 };
 
-const isKid = o => o.cat === 'kids';
+const isKid = o => o.cat === 'kids' || (!o.g && !!o.band);   /* 나들이 자료는 cat·g 없이 band(1h·2h)만 있다 */
 const isPark = o => o.cat === 'park';
 
 const state = { tier:'clinic', sub:'all', evm:'all', evt:'all', q:'', pos:null };
