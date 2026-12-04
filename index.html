@@ -2464,7 +2464,7 @@ let favs = new Set();
 try { const raw = localStorage.getItem(FAV_KEY); if (raw) favs = new Set(JSON.parse(raw)); } catch(e){}
 function isFav(id){ return favs.has(id); }
 function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch(e){} }
-/* 목록에서 사라진 항목(맛집 탭 제거 등)의 옛 즐겨찾기는 지워 개수와 표시가 어긋나지 않게 한다 */
+/* 목록에서 사라진 항목의 옛 즐겨찾기는 지워 개수와 표시가 어긋나지 않게 한다 */
 function favResolvable(id){
   const k = String(id);
   if (k.indexOf('bus:') === 0 || k.indexOf('cbus:') === 0) return true;
