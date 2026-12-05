@@ -3109,7 +3109,7 @@ const NSTOP = {
   mode: 'idle',                      /* idle | near(내 위치) | stop(고른 정류장) */
   sel: null, denied: false, all: null
 };
-const NS_DEF = { lat: 36.8936, lng: 126.6291 };   /* 홍성 시내 중심(홍성군청) — 위치를 못 받을 때 */
+const NS_DEF = { lat: 36.6013, lng: 126.6608 };   /* 홍성 시내 중심(홍성군청) — 위치를 못 받을 때 (2026-12-05 당진 좌표에서 수정) */
 const NS_DEF_LABEL = '홍성 시내 중심(홍성군청)';
 /* 주요 거점 칩 — 화면에는 알기 쉬운 이름을, 조회에는 TAGO 정류장 이름을 쓴다 */
 const NS_HUBS = [
@@ -4218,7 +4218,7 @@ function ensureMap(){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18, attribution: '© OpenStreetMap'
   }).addTo(_map);
-  _map.setView([36.8936, 126.6291], 12);
+  _map.setView([36.6013, 126.6608], 12);
   setTimeout(() => { if (_map) _map.invalidateSize(); }, 120);
   return _map;
 }
