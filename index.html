@@ -4194,7 +4194,7 @@ function bidxCourse(rid){
   BIDX.stops.forEach(s => { byId[s.id] = s; });
   const st = rr.st.map((id, i) => {
     const s = byId[id];
-    return s ? { ord: i + 1, nm: s.nm, lat: s.lat, lng: s.lng, id: id } : null;
+    return s ? { ord: i + 1, nm: s.nm, no: s.no || '', lat: s.lat, lng: s.lng, id: id } : null;
   }).filter(Boolean);
   return st.length > 1 ? st : null;
 }
@@ -4209,8 +4209,11 @@ function bmDynRoute(no){
     const rids = (BIDX.byName[nm] || []).slice(0, 4);
     if (!rids.length) throw new Error('no idx route');
     const list = rids.map(rid => {
-      const st = bidxCourse(rid) || [];
-      return { f: st.length ? st[0].nm : '', t: st.length ? st[st.length - 1].nm : '', stops: st };
+      const raw = bidxCourse(rid) || [];
+      /* drawCourse는 [이름, 번호, 위도, 경도] 배열을 쓴다 */
+      const st = raw.map(s => [s.nm, s.no || '', s.lat, s.lng]);
+      const nm2 = v => v && v[0] ? v[0] : '';
+      return { f: nm2(st[0]), t: nm2(st[st.length - 1]), stops: st };
     }).filter(c => c.stops.length > 1);
     if (!list.length) throw new Error('no idx stops');
     if (!RM.on || RM.no !== nm) return;
